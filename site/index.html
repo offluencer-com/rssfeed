@@ -28,11 +28,14 @@
 
 <div class="box">
   <b>Svi feedovi odjednom (OPML):</b><br>
-  <a href="feeds.opml">{{BASE_URL}}/feeds.opml</a>
-  <button onclick="navigator.clipboard.writeText('{{BASE_URL}}/feeds.opml')
-                   .then(() => this.textContent = 'Kopirano ✓')">Kopiraj</button>
-  <p class="muted">U RSS aplikaciji izaberi „Import OPML“ i zalijepi ovu adresu
-    (ili preuzmi fajl). Pojedinačni feed: kopiraj njegovu adresu ispod.</p>
+  <a href="feeds.opml" download="feeds.opml">{{BASE_URL}}/feeds.opml</a>
+  <p>
+    <button onclick="downloadOpml(this)">⬇ Preuzmi OPML</button>
+    <button onclick="navigator.clipboard.writeText('{{BASE_URL}}/feeds.opml')
+                     .then(() => this.textContent = 'Kopirano ✓')">Kopiraj adresu</button>
+  </p>
+  <p class="muted">Pritisni „Preuzmi OPML“, pa u RSS aplikaciji izaberi „Import OPML“
+    i odaberi fajl iz Files → Downloads. Pojedinačni feed: kopiraj njegovu adresu ispod.</p>
 </div>
 
 {{FEEDS}}
@@ -41,5 +44,25 @@
   Feedovi označeni sa <span class="badge">skripta</span> prave se skriptama.
   Ručno osvježavanje: <a href="{{REPO_URL}}/actions/workflows/feeds.yml">GitHub Actions → Run workflow</a>.
 </p>
+
+<script>
+// GitHub šalje feeds.opml kao tekst, pa ga Safari samo prikaže.
+// Ovdje ga preuzmemo i ponudimo kao fajl za preuzimanje.
+async function downloadOpml(button) {
+  try {
+    const text = await (await fetch("feeds.opml", { cache: "no-store" })).text();
+    const blob = new Blob([text], { type: "application/octet-stream" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "feeds.opml";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    button.textContent = "Preuzeto ✓";
+  } catch (e) {
+    button.textContent = "Greška, pokušaj ponovo";
+  }
+}
+</script>
 </body>
 </html>
