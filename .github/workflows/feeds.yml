@@ -1,0 +1,61 @@
+# Svaki sat pokrene skripte iz dotfiles repoa i objavi sajt na rss.offluencer.com.
+name: feeds
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # svaki sat, 7 minuta poslije punog sata (puni sat je gužva na GitHub-u)
+  workflow_dispatch:       # dugme "Run workflow" za ručno osvježavanje
+  push:
+    branches: [main]       # i odmah kad promijeniš nešto u ovom repou
+
+permissions:
+  contents: read
+  pages: write             # da smije objaviti na GitHub Pages
+  id-token: write          # potrebno za objavu na Pages
+  actions: write           # za "keepalive" korak ispod
+
+# Ako se dva pokretanja preklope, starije se otkaže.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TZ: Europe/Sarajevo  # da "danas" u skriptama bude naš dan, ne UTC
+    steps:
+      - name: Preuzmi ovaj repo
+        uses: actions/checkout@v4
+
+      - name: Preuzmi dotfiles (skripte + newsraft feeds fajl)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/dotfiles
+          path: dotfiles
+
+      - name: Napravi sajt
+        run: python3 build.py --newsraft dotfiles/home/.config/newsraft --out public
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Objavi
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      # GitHub gasi zakazane workflowe ako u repou 60 dana nema aktivnosti.
+      # Ovaj korak ga jednom dnevno (u ponoć) ponovo "uključi" preko API-ja.
+      - name: Keepalive
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date +%H)" = "00" ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/feeds.yml/enable"
+          fi

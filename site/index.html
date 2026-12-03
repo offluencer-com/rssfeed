@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rss.offluencer.com</title>
+<link rel="alternate" type="text/x-opml" title="Svi feedovi" href="feeds.opml">
+<style>
+  :root { color-scheme: light dark; --muted: #777; --accent: #3b6ea5; }
+  body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto;
+         padding: 0 1rem; line-height: 1.5; }
+  h1 { margin-bottom: .2rem; }
+  h2 { margin-top: 2rem; border-bottom: 1px solid #8884; padding-bottom: .2rem; }
+  ul { list-style: none; padding: 0; }
+  li { margin: .7rem 0; }
+  a { color: var(--accent); word-break: break-all; }
+  .title { font-weight: 600; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .badge { font-size: .75rem; padding: 0 .4rem; border-radius: .3rem;
+           background: #3b6ea533; }
+  .box { border: 1px solid #8884; border-radius: .5rem; padding: .8rem 1rem; }
+  button { font: inherit; padding: .2rem .7rem; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>rss.offluencer.com</h1>
+<p class="muted">Ažurirano: {{UPDATED}} · osvježava se svaki sat</p>
+
+<div class="box">
+  <b>Svi feedovi odjednom (OPML):</b><br>
+  <a href="feeds.opml">{{BASE_URL}}/feeds.opml</a>
+  <button onclick="navigator.clipboard.writeText('{{BASE_URL}}/feeds.opml')
+                   .then(() => this.textContent = 'Kopirano ✓')">Kopiraj</button>
+  <p class="muted">U RSS aplikaciji izaberi „Import OPML“ i zalijepi ovu adresu
+    (ili preuzmi fajl). Pojedinačni feed: kopiraj njegovu adresu ispod.</p>
+</div>
+
+{{FEEDS}}
+
+<p class="muted">
+  Feedovi označeni sa <span class="badge">skripta</span> prave se skriptama.
+  Ručno osvježavanje: <a href="{{REPO_URL}}/actions/workflows/feeds.yml">GitHub Actions → Run workflow</a>.
+</p>
+</body>
+</html>
